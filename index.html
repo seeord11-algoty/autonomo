@@ -197,6 +197,13 @@
   .estrategia { background: var(--lamina); border: 1px solid var(--linea); border-radius: 20px; padding: 20px 24px; border-left: 8px solid var(--c); }
   .estrategia h3 { font-size: 25px; margin-bottom: 6px; }
   .estrategia p { font-size: 19.5px; }
+  .preg-reto { font-size: 16px; line-height: 1.35; color: var(--tinta-2); margin: -4px 0 10px; }
+  .preg-reto b { color: var(--tinta); }
+  .seis { list-style: none; padding: 0; margin: 0; display: grid; grid-template-columns: 1fr 1fr; gap: 14px 18px; }
+  .seis li { display: flex; gap: 14px; align-items: flex-start; background: var(--lamina); border: 1px solid var(--linea); border-left: 8px solid var(--c); border-radius: 18px; padding: 12px 18px; }
+  .seis li > b { flex: none; width: 38px; height: 38px; border-radius: 12px; background: var(--c); display: grid; place-items: center; font: 800 20px "Bricolage Grotesque", sans-serif; color: #fff; }
+  .seis h3 { font-size: 17.5px; line-height: 1.25; margin-bottom: 4px; }
+  .seis p { font-size: 15.5px; line-height: 1.35; color: var(--tinta-2); }
 
   /* ---------- Acuerdos ---------- */
   .acuerdos { list-style: none; padding: 0; margin: 0; display: grid; grid-template-columns: 1fr 1fr; gap: 16px 26px; }
@@ -825,10 +832,28 @@
     <div class="notas">Empieza la parte 4: qué necesitamos para el proyecto, qué dificultades vemos y cómo nos vamos a organizar.</div>
   </section>
 
+  <!-- NUEVA: LAS SEIS PREGUNTAS -->
+  <section class="slide claro" aria-label="Las seis preguntas del proyecto">
+    <div class="in">
+      <p class="etiqueta" style="--c:var(--sebas)">Parte 4: el reto</p>
+      <h2>Las seis preguntas del proyecto</h2>
+      <ol class="seis">
+        <li style="--c:var(--planificar)"><b>1</b><div><h3>¿Qué conocimientos creen que necesitarán desarrollar durante el semestre?</h3><p>Python con pandas, estadística, bases de datos y SQL, visualización, nociones de aprendizaje automático y cuidado de los datos personales.</p></div></li>
+        <li style="--c:var(--ejecutar)"><b>2</b><div><h3>¿Qué habilidades necesitarán para trabajar en el proyecto?</h3><p>Responsabilidad, manejo del tiempo, trabajo en equipo y tolerancia a la frustración, además de programar, documentar y comunicar resultados.</p></div></li>
+        <li style="--c:var(--monitorear)"><b>3</b><div><h3>¿Qué dificultades podrían encontrar como equipo?</h3><p>Horarios distintos porque los tres trabajamos, apenas nos conocemos, ritmos diferentes y distintos niveles de programación.</p></div></li>
+        <li style="--c:var(--planificar)"><b>4</b><div><h3>¿Cómo podrían organizarse para superar esas dificultades?</h3><p>Mensajería diaria y una reunión corta cada semana, tareas con responsable y fecha, documentos compartidos y roles por fortalezas que rotan.</p></div></li>
+        <li style="--c:var(--ejecutar)"><b>5</b><div><h3>¿Cómo sabrán que están avanzando adecuadamente?</h3><p>Cada tarea la revisa otro compañero, cada semana hay algo nuevo funcionando que los tres podemos explicar, y llevamos bitácora y semáforo.</p></div></li>
+        <li style="--c:var(--monitorear)"><b>6</b><div><h3>¿Qué estrategias de aprendizaje autónomo consideran fundamentales para lograrlo?</h3><p>Aprender de la experiencia (ciclo de Kolb), autorregularnos (Zimmerman) y enseñarnos entre nosotros (Fiorella y Mayer).</p></div></li>
+      </ol>
+    </div>
+    <div class="notas">Estas son las seis preguntas del reto con nuestra respuesta corta. En las diapositivas que siguen explicamos cada una con más detalle.</div>
+  </section>
+
   <!-- 17. CONOCIMIENTOS Y HABILIDADES -->
   <section class="slide claro" aria-label="Conocimientos y habilidades">
     <div class="in">
       <p class="etiqueta" style="--c:var(--sebas)">Parte 4: lo que necesitamos</p>
+      <p class="preg-reto"><b>Pregunta 1:</b> ¿Qué conocimientos creen que necesitarán desarrollar durante el semestre?<br><b>Pregunta 2:</b> ¿Qué habilidades necesitarán para trabajar en el proyecto?</p>
       <h2>Conocimientos y habilidades</h2>
       <div class="dos" style="grid-template-columns: 470px 1fr; align-items:start">
         <svg viewBox="0 0 480 340" aria-label="Ilustración de un tablero de análisis de datos" role="img">
@@ -888,6 +913,7 @@
   <section class="slide claro" aria-label="Dificultades y cómo nos organizamos">
     <div class="in">
       <p class="etiqueta" style="--c:var(--ejecutar)">Parte 4: cómo nos organizamos</p>
+      <p class="preg-reto"><b>Pregunta 3:</b> ¿Qué dificultades podrían encontrar como equipo?<br><b>Pregunta 4:</b> ¿Cómo podrían organizarse para superar esas dificultades?</p>
       <h2>Lo que nos puede pasar y qué vamos a hacer</h2>
       <div class="encab-par"><span>Dificultad</span><span>Cómo la enfrentamos</span></div>
       <div class="pares">
@@ -904,6 +930,7 @@
   <section class="slide oscuro" aria-label="Cómo sabremos que avanzamos">
     <div class="in">
       <p class="etiqueta" style="--c:var(--jhon)">Parte 4: el avance</p>
+      <p class="preg-reto"><b>Pregunta 5:</b> ¿Cómo sabrán que están avanzando adecuadamente?</p>
       <h2>¿Cómo sabremos que vamos bien?</h2>
       <ul class="checks">
         <li><svg width="40" height="40" viewBox="0 0 40 40" aria-hidden="true"><circle cx="20" cy="20" r="20" fill="#0C6A57"/><path d="M12 20.5l5.5 5.5L28.5 15" fill="none" stroke="#16233B" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/></svg>Cada tarea terminada la revisa otro compañero.</li>
@@ -958,6 +985,7 @@
   <section class="slide claro" aria-label="Estrategias de aprendizaje autónomo">
     <div class="in">
       <p class="etiqueta" style="--c:var(--monitorear)">Parte 4: estrategias</p>
+      <p class="preg-reto"><b>Pregunta 6:</b> ¿Qué estrategias de aprendizaje autónomo consideran fundamentales para lograrlo?</p>
       <h2>Estrategias de aprendizaje autónomo</h2>
       <div class="dos" style="grid-template-columns: 400px 1fr">
         <svg viewBox="0 0 380 380" aria-label="Ciclo de aprendizaje experiencial de Kolb" role="img">
