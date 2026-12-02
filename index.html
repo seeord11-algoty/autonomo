@@ -1,0 +1,953 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Nuestra ruta para aprender en equipo: Equipo 1</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,700;12..96,800&family=Figtree:wght@400;600;700;800&display=swap" rel="stylesheet">
+<style>
+  :root {
+    /* Paleta del Perceptrón Simple, tema claro (luz de día) */
+    --papel: #EEF1EA; --lamina: #F9FAF6; --hundido: #E2E8DC;
+    --tinta: #16233B; --tinta-2: #4C5870; --linea: #C3CCBF;
+    --grabado: #0C6A57; --autentico: #2A78D6; --falso: #EB6834;
+    --navy: var(--tinta);
+    --navy-2: var(--lamina);
+    --claro: var(--papel);
+    --gris: var(--tinta-2);
+    /* integrantes */
+    --yulisa: var(--falso);
+    --jhon: var(--autentico);
+    --sebas: var(--grabado);
+    /* fases del ciclo */
+    --planificar: var(--autentico);
+    --ejecutar: var(--falso);
+    --monitorear: var(--grabado);
+    --evaluar: var(--tinta-2);
+  }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; height: 100%; }
+  body {
+    background: #DDE3D6; color: var(--tinta); overflow: hidden;
+    font-family: "Figtree", system-ui, -apple-system, "Segoe UI", sans-serif;
+    -webkit-font-smoothing: antialiased;
+  }
+  :focus-visible { outline: 3px solid var(--grabado); outline-offset: 3px; }
+
+  /* ---------- Lienzo 16:9 escalado a la pantalla ---------- */
+  .deck { position: fixed; inset: 0; }
+  .slide {
+    box-shadow: 0 14px 40px rgba(22,35,59,.14);
+    position: absolute; left: 50%; top: 50%; width: 1280px; height: 720px;
+    transform: translate(-50%, -50%) scale(var(--s, 1));
+    opacity: 0; visibility: hidden; transition: opacity .35s ease, visibility .35s;
+    overflow: hidden; border-radius: 6px;
+  }
+  .slide.activa { opacity: 1; visibility: visible; }
+  .in { position: absolute; inset: 60px 80px 56px; display: flex; flex-direction: column; }
+
+  .oscuro { background: var(--papel); color: var(--tinta); }
+  .claro { background: var(--claro); color: var(--tinta); }
+
+  /* Tipografía de diapositiva */
+  .etiqueta { font: 700 20px "Figtree", sans-serif; color: var(--c, var(--planificar)); margin: 0 0 14px; display: flex; align-items: center; gap: 10px; }
+  .etiqueta::before { content: ""; width: 26px; height: 8px; border-radius: 4px; background: currentColor; }
+  h1, h2, h3 { font-family: "Bricolage Grotesque", "Figtree", sans-serif; margin: 0; letter-spacing: -.015em; }
+  h1 { font-size: 78px; line-height: .98; font-weight: 800; }
+  h2 { font-size: 54px; line-height: 1.02; font-weight: 800; margin-bottom: 26px; }
+  h3 { font-size: 28px; line-height: 1.1; font-weight: 800; }
+  p { margin: 0; font-size: 23px; line-height: 1.42; }
+  .suave { color: var(--gris); }
+  .oscuro .suave { color: #4C5870; }
+  .cita { font-size: 17px; color: var(--gris); margin-top: 10px; font-weight: 600; }
+  .oscuro .cita { color: #4C5870; }
+
+  /* ---------- Portada ---------- */
+  .portada .in { flex-direction: row; gap: 40px; align-items: center; }
+  .portada .texto { flex: 1.05; }
+  .portada .curso { font-size: 19px; color: #4C5870; margin-bottom: 26px; }
+  .portada h1 { margin-bottom: 22px; }
+  .portada .sub { font-size: 24px; color: #4C5870; max-width: 28ch; }
+  .equipo-mini { display: flex; gap: 22px; margin-top: 40px; }
+  .equipo-mini div { display: flex; align-items: center; gap: 10px; font-weight: 700; font-size: 18px; }
+  .portada .ilus { flex: 1; }
+  .profe { position: absolute; left: 80px; bottom: 34px; font-size: 16px; color: #4C5870; }
+
+  /* Avatares (foto o iniciales) */
+  .avatar {
+    position: relative; flex: none; width: var(--t, 54px); height: var(--t, 54px); border-radius: 50%;
+    background: var(--c); display: grid; place-items: center; overflow: hidden;
+    font: 800 calc(var(--t, 54px) * .36) "Bricolage Grotesque", sans-serif; color: #fff;
+    box-shadow: 0 0 0 4px rgba(255,255,255,.9);
+  }
+  .avatar img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+
+  /* ---------- Ruta de la exposición ---------- */
+  .ruta-expo { position: relative; display: grid; grid-template-columns: repeat(5, 1fr); gap: 18px; margin-top: 70px; }
+  .ruta-expo::before { content: ""; position: absolute; left: 30px; right: 30px; top: 27px; height: 12px; border-radius: 6px; background: linear-gradient(90deg, var(--yulisa), var(--jhon), var(--sebas), var(--planificar)); }
+  .parada { position: relative; text-align: left; }
+  .parada b {
+    position: relative; display: grid; place-items: center; width: 66px; height: 66px; border-radius: 50%;
+    background: #fff; border: 6px solid var(--c); font: 800 26px "Bricolage Grotesque", sans-serif; margin-bottom: 22px;
+  }
+  .parada h3 { font-size: 26px; margin-bottom: 8px; }
+  .parada p { font-size: 19px; color: var(--gris); }
+
+  /* ---------- Quiénes somos ---------- */
+  .tres { display: grid; grid-template-columns: repeat(3, 1fr); gap: 24px; align-items: stretch; }
+  .ficha { background: var(--lamina); border: 1px solid var(--linea); border-radius: 22px; padding: 28px 26px 26px; position: relative; overflow: hidden; }
+  .ficha::before { content: ""; position: absolute; left: 0; right: 0; top: 0; height: 10px; background: var(--c); }
+  .ficha .cab { display: flex; align-items: center; gap: 14px; margin-bottom: 16px; }
+  .ficha .cab h3 { font-size: 25px; }
+  .ficha .cab div > span { display: block; font-size: 17px; color: var(--gris); margin-top: 4px; line-height: 1.25; }
+  .ficha dl { margin: 0; }
+  .ficha dt { font-weight: 800; font-size: 17px; margin-top: 15px; color: var(--ct); }
+  .ficha dd { margin: 3px 0 0; font-size: 20px; line-height: 1.35; }
+
+  /* ---------- Investigación ---------- */
+  .cuatro { display: grid; grid-template-columns: repeat(4, 1fr); gap: 20px; flex: 1; }
+  .concepto { background: var(--lamina); border: 1px solid var(--linea); border-radius: 22px; padding: 26px 24px; display: flex; flex-direction: column; }
+  .concepto svg { width: 72px; height: 72px; margin-bottom: 20px; }
+  .concepto h3 { font-size: 26px; margin-bottom: 10px; color: var(--c); }
+  .concepto p { font-size: 21px; }
+  .concepto p:not(.cita) { flex: 1; }
+
+  /* ---------- Separadores de cada parte ---------- */
+  .divisor { color: #fff; }
+  .divisor .in { justify-content: center; }
+  .divisor .numero { font: 800 220px/0.8 "Bricolage Grotesque", sans-serif; opacity: .22; position: absolute; right: 60px; top: 70px; }
+  .divisor .etiqueta { color: #fff; }
+  .divisor h2 { font-size: 92px; line-height: .95; margin-bottom: 22px; max-width: 12ch; }
+  .divisor p { font-size: 28px; max-width: 30ch; opacity: .92; }
+  .presenta { display: inline-flex; align-items: center; gap: 10px; margin-top: 30px; background: rgba(255,255,255,.18); padding: 10px 18px; border-radius: 30px; font-weight: 700; font-size: 20px; align-self: flex-start; }
+  .presenta:empty { display: none; }
+  .lineas { position: absolute; left: 0; right: 0; bottom: 0; height: 120px; }
+
+  /* ---------- Respuestas por integrante ---------- */
+  .columnas { display: grid; grid-template-columns: repeat(3, 1fr); gap: 22px; }
+  .respuesta { background: var(--lamina); border: 1px solid var(--linea); border-radius: 22px; padding: 24px 24px 26px; border-top: 10px solid var(--c); }
+  .respuesta .quien { display: flex; align-items: center; gap: 12px; margin-bottom: 14px; font: 800 22px "Bricolage Grotesque", sans-serif; }
+  .respuesta p { font-size: 22px; }
+  .dato {
+    margin-top: 30px; display: flex; gap: 20px; align-items: center; background: var(--grabado); color: #fff;
+    border-radius: 22px; padding: 20px 26px;
+  }
+  .dato strong { font: 800 46px/1 "Bricolage Grotesque", sans-serif; color: #fff; flex: none; }
+  .dato p { font-size: 21px; }
+
+  .impulsos { display: grid; gap: 34px; margin-top: 14px; }
+  .impulso { display: flex; align-items: center; gap: 26px; }
+  .impulso p { font: 700 33px/1.2 "Bricolage Grotesque", sans-serif; letter-spacing: -.01em; }
+  .impulso .nombre { font: 700 18px "Figtree", sans-serif; color: var(--ct, var(--c)); display: block; margin-bottom: 4px; letter-spacing: 0; }
+
+  /* ---------- Venn ---------- */
+  .dos { display: grid; grid-template-columns: 1fr 1fr; gap: 40px; flex: 1; align-items: center; }
+  .lista-dif { list-style: none; padding: 0; margin: 18px 0 0; display: grid; gap: 12px; }
+  .lista-dif li { display: flex; gap: 14px; align-items: baseline; font-size: 21px; line-height: 1.35; }
+  .lista-dif li::before { content: ""; flex: none; width: 16px; height: 16px; border-radius: 50%; background: var(--c); transform: translateY(2px); }
+  .remate { margin-top: 22px; font: 800 26px/1.2 "Bricolage Grotesque", sans-serif; }
+
+  /* ---------- Fases ---------- */
+  .fase .in { flex-direction: row; gap: 50px; }
+  .fase .izq { width: 400px; flex: none; display: flex; flex-direction: column; }
+  .fase .izq h2 { font-size: 66px; margin-bottom: 8px; color: var(--c); }
+  .fase .cuando { font: 700 24px "Figtree", sans-serif; margin-bottom: 22px; }
+  .fase .ilus { flex: 1; display: grid; place-items: center; }
+  .fase .der { flex: 1; display: flex; flex-direction: column; }
+  .guia { background: var(--lamina); border: 1px solid var(--linea); border-radius: 18px; padding: 18px 22px; font-size: 18.5px; line-height: 1.4; color: var(--gris); border-left: 8px solid var(--c); margin-bottom: 22px; }
+  .guia b { display: block; color: var(--tinta); margin-bottom: 4px; font-size: 16px; }
+  .acciones { list-style: none; padding: 0; margin: 0; display: grid; gap: 14px; }
+  .acciones li { display: grid; grid-template-columns: 38px 1fr; gap: 14px; align-items: start; font-size: 22px; line-height: 1.35; }
+  .acciones li::before {
+    content: ""; width: 34px; height: 34px; border-radius: 50%; background: var(--c);
+    -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 34 34'%3E%3Ccircle cx='17' cy='17' r='17'/%3E%3C/svg%3E");
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 34 34'%3E%3Cpath d='M10 17.5l4.5 4.5L24 12.5' fill='none' stroke='white' stroke-width='3.6' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");
+  }
+  .aporte { margin-top: auto; display: inline-flex; align-self: flex-start; gap: 10px; align-items: center; background: var(--lamina); border: 1px solid var(--linea); border-radius: 30px; padding: 9px 16px 9px 10px; font-weight: 700; font-size: 17px; }
+  .aporte i { width: 22px; height: 22px; border-radius: 50%; background: var(--a); }
+
+  /* ---------- Proyecto ---------- */
+  .chips { display: flex; flex-wrap: wrap; gap: 10px; margin: 12px 0 26px; padding: 0; list-style: none; }
+  .chips li { background: var(--lamina); border: 2.5px solid var(--c); border-radius: 30px; padding: 7px 16px; font-weight: 700; font-size: 18px; }
+  .bloque-t { font: 800 26px "Bricolage Grotesque", sans-serif; }
+
+  .pares { display: grid; gap: 14px; }
+  .par { display: grid; grid-template-columns: 1fr 64px 1.25fr; align-items: stretch; }
+  .par > div { border-radius: 18px; padding: 16px 22px; font-size: 20.5px; line-height: 1.35; display: flex; align-items: center; }
+  .par .prob { background: var(--lamina); border: 1px solid var(--linea); border-left: 8px solid var(--falso); }
+  .par .sol { background: var(--grabado); color: #fff; }
+  .par svg { align-self: center; justify-self: center; }
+  .encab-par { display: grid; grid-template-columns: 1fr 64px 1.25fr; font-weight: 800; font-size: 18px; color: var(--gris); margin-bottom: 2px; }
+  .encab-par span:last-child { grid-column: 3; }
+
+  .roles { display: grid; grid-template-columns: repeat(3, 1fr); gap: 20px; margin-top: 48px; }
+  .rol { display: flex; gap: 16px; align-items: center; background: var(--lamina); border: 1px solid var(--linea); border-radius: 20px; padding: 18px 20px; }
+  .rol p { font-size: 21px; }
+  .rol b { display: block; font-size: 22px; color: var(--ct, var(--c)); }
+  .checks { list-style: none; padding: 0; margin: 4px 0 0; display: grid; gap: 22px; }
+  .checks li { display: flex; gap: 18px; align-items: center; font-size: 27px; font-weight: 600; }
+  .checks li svg { flex: none; }
+  .nota-propuesta { font-size: 17px; color: #4C5870; margin-top: 14px; }
+
+  .estrategias { display: grid; gap: 18px; }
+  .estrategia { background: var(--lamina); border: 1px solid var(--linea); border-radius: 20px; padding: 20px 24px; border-left: 8px solid var(--c); }
+  .estrategia h3 { font-size: 25px; margin-bottom: 6px; }
+  .estrategia p { font-size: 19.5px; }
+
+  /* ---------- Acuerdos ---------- */
+  .acuerdos { list-style: none; padding: 0; margin: 0; display: grid; grid-template-columns: 1fr 1fr; gap: 16px 26px; }
+  .acuerdos li { display: flex; gap: 16px; align-items: center; background: var(--lamina); border: 1px solid var(--linea); border-radius: 18px; padding: 16px 20px; font-size: 21px; line-height: 1.3; font-weight: 600; }
+  .acuerdos li b {
+    flex: none; width: 44px; height: 44px; border-radius: 14px; background: var(--c); display: grid; place-items: center;
+    font: 800 22px "Bricolage Grotesque", sans-serif; color: #fff;
+  }
+
+  /* ---------- Cierre y fuentes ---------- */
+  .cierre .in { justify-content: center; }
+  .cierre h1 { font-size: 120px; margin-bottom: 18px; }
+  .cierre .sub { font-size: 30px; color: #4C5870; }
+  .declaracion { margin-top: 46px; max-width: 760px; background: var(--lamina); border: 1px solid var(--linea); border-radius: 20px; padding: 20px 26px; }
+  .declaracion b { color: var(--grabado); display: block; font-size: 18px; margin-bottom: 6px; }
+  .declaracion p { font-size: 18.5px; color: #4C5870; }
+  .refs { list-style: none; padding: 0; margin: 0; display: grid; gap: 10px; }
+  .refs li { font-size: 16.5px; line-height: 1.4; padding-left: 34px; text-indent: -34px; }
+  .refs a { color: var(--grabado); overflow-wrap: anywhere; }
+
+  /* ---------- Controles ---------- */
+  .progreso { position: fixed; left: 0; right: 0; bottom: 0; height: 5px; background: rgba(22,35,59,.1); z-index: 5; }
+  .progreso i { display: block; height: 100%; width: 0; background: linear-gradient(90deg, var(--yulisa), var(--jhon), var(--sebas)); transition: width .3s; }
+  .controles {
+    position: fixed; right: 16px; bottom: 16px; z-index: 6; display: flex; align-items: center; gap: 6px;
+    background: rgba(22,35,59,.9); padding: 6px; border-radius: 14px; backdrop-filter: blur(6px);
+    opacity: .35; transition: opacity .2s;
+  }
+  .controles:hover, .controles:focus-within { opacity: 1; }
+  .controles button {
+    width: 40px; height: 40px; border-radius: 10px; border: 0; background: transparent; color: #fff; cursor: pointer;
+    display: grid; place-items: center;
+  }
+  .controles button:hover { background: rgba(255,255,255,.12); }
+  .controles button[aria-pressed="true"] { background: var(--grabado); color: #fff; }
+  .contador { color: #fff; font: 700 15px "Figtree", sans-serif; min-width: 58px; text-align: center; }
+  .panel-notas {
+    position: fixed; left: 16px; bottom: 16px; z-index: 6; width: min(520px, calc(100% - 300px));
+    background: #fff; color: var(--tinta); border-radius: 14px; padding: 14px 18px; font-size: 16px; line-height: 1.45;
+    box-shadow: 0 10px 30px rgba(22,35,59,.25); border-left: 6px solid var(--grabado);
+  }
+  .panel-notas[hidden] { display: none; }
+  .panel-notas b { display: block; font-size: 13px; color: var(--gris); margin-bottom: 4px; }
+  .girar {
+    position: fixed; top: 12px; left: 50%; transform: translateX(-50%); z-index: 7; background: var(--grabado); color: #fff;
+    font: 700 14px "Figtree", sans-serif; padding: 8px 14px; border-radius: 20px; display: none;
+  }
+  @media (orientation: portrait) and (max-width: 700px) { .girar { display: block; } }
+  .notas { display: none; }
+
+  /* Animación de entrada de las líneas (una sola, en la portada) */
+  .trazo { stroke-dasharray: 2600; stroke-dashoffset: 2600; }
+  .activa .trazo { animation: trazar 2s cubic-bezier(.4,0,.2,1) forwards; }
+  .activa .trazo.t2 { animation-delay: .15s; } .activa .trazo.t3 { animation-delay: .3s; }
+  @keyframes trazar { to { stroke-dashoffset: 0; } }
+
+  @media (prefers-reduced-motion: reduce) {
+    .slide, .progreso i { transition: none; }
+    .trazo, .activa .trazo { animation: none; stroke-dashoffset: 0; }
+  }
+
+  /* Imprimir o guardar como PDF: una diapositiva por página */
+  @media print {
+    @page { size: 1280px 720px; margin: 0; }
+    html, body { height: auto; overflow: visible; background: #fff; }
+    * { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+    .deck { position: static; }
+    .slide { position: relative; left: auto; top: auto; transform: none; opacity: 1; visibility: visible; border-radius: 0; page-break-after: always; break-after: page; }
+    .trazo { stroke-dashoffset: 0; animation: none; }
+    .controles, .progreso, .panel-notas, .girar { display: none !important; }
+  }
+</style>
+</head>
+<body>
+
+<!-- =========================================================
+     CÓMO EDITAR
+     - Cada diapositiva es un <section class="slide">. El texto se cambia directo aquí.
+     - Lo que van a decir en cada diapositiva está en <div class="notas">. Se ve con la tecla N.
+     - Fotos: en cada avatar pongan la ruta en data-foto="fotos/yulisa.jpg". Si queda vacío, salen las iniciales.
+     - Quién presenta cada parte: llenen PRESENTA al final del archivo.
+     - Teclas: flechas o espacio para avanzar, N para notas, F para pantalla completa.
+     - Para sacar un PDF: Ctrl + P y "Guardar como PDF".
+     ========================================================= -->
+
+<div class="girar">Gira el celular para ver mejor la exposición</div>
+<main class="deck" id="deck">
+
+  <!-- 1. PORTADA -->
+  <section class="slide oscuro portada" aria-label="Portada">
+    <div class="in">
+      <div class="texto">
+        <p class="curso">Técnicas de Aprendizaje Autónomo, Grupo GC, Equipo 1</p>
+        <h1>Nuestra ruta para aprender en equipo</h1>
+        <p class="sub">Guía de aprendizaje autorregulado para el proyecto integrador "Sistema inteligente para analizar datos académicos de estudiantes"</p>
+        <div class="equipo-mini">
+          <div><span class="avatar" style="--c:var(--yulisa);--t:46px" data-foto="">YM</span>Yulisa</div>
+          <div><span class="avatar" style="--c:var(--jhon);--t:46px" data-foto="">JO</span>Jhon</div>
+          <div><span class="avatar" style="--c:var(--sebas);--t:46px" data-foto="">SO</span>Sebastian</div>
+        </div>
+      </div>
+      <div class="ilus" data-mapa="portada"></div>
+    </div>
+    <p class="profe">Universidad del Cauca, Ingeniería en Inteligencia Artificial y Ciencia de Datos. Profesor: Mario Fernando Solarte</p>
+    <div class="notas">Saludamos, nos presentamos con nombre y decimos que esta es la guía de aprendizaje autorregulado que armamos para el proyecto integrador. Cada línea de color del mapa es uno de nosotros.</div>
+  </section>
+
+  <!-- 2. RUTA DE LA EXPOSICIÓN -->
+  <section class="slide claro" aria-label="Ruta de la exposición">
+    <div class="in">
+      <p class="etiqueta" style="--c:var(--planificar)">La ruta de hoy</p>
+      <h2>Lo que vamos a mostrar</h2>
+      <div class="ruta-expo">
+        <div class="parada" style="--c:var(--yulisa)"><b>1</b><h3>Quiénes somos</h3><p>Nuestros diagnósticos individuales</p></div>
+        <div class="parada" style="--c:var(--jhon)"><b>2</b><h3>Comprender para regular</h3><p>Cómo aprendemos y qué nos mueve</p></div>
+        <div class="parada" style="--c:var(--sebas)"><b>3</b><h3>Mapa de autorregulación</h3><p>Planificar, ejecutar, monitorear y evaluar</p></div>
+        <div class="parada" style="--c:var(--planificar)"><b>4</b><h3>El proyecto integrador</h3><p>Lo que necesitamos y cómo nos organizamos</p></div>
+        <div class="parada" style="--c:var(--monitorear)"><b>5</b><h3>Acuerdos</h3><p>Lo que nos comprometemos a cumplir</p></div>
+      </div>
+    </div>
+    <div class="notas">Contamos el orden de la exposición: primero quiénes somos, luego las partes 2, 3 y 4 del reto y al final los acuerdos del equipo.</div>
+  </section>
+
+  <!-- 3. QUIÉNES SOMOS -->
+  <section class="slide claro" aria-label="Quiénes somos">
+    <div class="in">
+      <p class="etiqueta" style="--c:var(--yulisa)">Punto de partida</p>
+      <h2>Quiénes somos y cómo aprendemos</h2>
+      <div class="tres">
+        <article class="ficha" style="--c:var(--yulisa);--ct:#B8471B">
+          <div class="cab"><span class="avatar" style="--c:var(--yulisa);--t:62px" data-foto="">YM</span><div><h3>Yulisa Muñoz</h3><span>Fonoaudióloga especialista en SST</span></div></div>
+          <dl><dt>Fortaleza</dt><dd>Lectora ávida; comprende antes de memorizar.</dd>
+              <dt>Barrera</dt><dd>Poco tiempo; necesita silencio para concentrarse.</dd>
+              <dt>Condición</dt><dd>Aprende visual: esquemas, apuntes y diagramas.</dd></dl>
+        </article>
+        <article class="ficha" style="--c:var(--jhon);--ct:#1F5FAE">
+          <div class="cab"><span class="avatar" style="--c:var(--jhon);--t:62px" data-foto="">JO</span><div><h3>Jhon Ordoñez</h3><span>Estudia de noche por su trabajo</span></div></div>
+          <dl><dt>Fortaleza</dt><dd>Entiende rápido con ejemplos y es persistente.</dd>
+              <dt>Barrera</dt><dd>Se distrae, le da pena preguntar y a veces procrastina.</dd>
+              <dt>Condición</dt><dd>Aprende práctico y visual, de noche en casa.</dd></dl>
+        </article>
+        <article class="ficha" style="--c:var(--sebas);--ct:#0C6A57">
+          <div class="cab"><span class="avatar" style="--c:var(--sebas);--t:62px" data-foto="">SO</span><div><h3>Sebastian Ordoñez</h3><span>Estudiante de Sistemas y entrenador personal</span></div></div>
+          <dl><dt>Fortaleza</dt><dd>Aprende construyendo; desarrolla en Python y sabe de HCI y documentación técnica.</dd>
+              <dt>Barrera</dt><dd>Poco tiempo y muchos proyectos abiertos a la vez.</dd>
+              <dt>Condición</dt><dd>Aprende haciendo, con documentación y asistentes de IA.</dd></dl>
+        </article>
+      </div>
+    </div>
+    <div class="notas">Cada uno cuenta en una frase su fortaleza, su barrera y cómo aprende. Lo que tenemos en común: los tres trabajamos y estudiamos virtual.</div>
+  </section>
+
+  <!-- 4. INVESTIGACIÓN -->
+  <section class="slide oscuro" aria-label="Lo que dice la investigación">
+    <div class="in">
+      <p class="etiqueta" style="--c:var(--sebas)">Lo que dice la investigación</p>
+      <h2>Cuatro ideas que guían nuestro plan</h2>
+      <div class="cuatro">
+        <div class="concepto" style="--c:var(--planificar)">
+          <svg viewBox="0 0 72 72" aria-hidden="true"><path d="M57 31a22 22 0 0 0-40-9" fill="none" stroke="#16233B" stroke-width="5" stroke-linecap="round"/><path d="M15 41a22 22 0 0 0 40 9" fill="none" stroke="#16233B" stroke-width="5" stroke-linecap="round"/><path d="M15 11v12h12" fill="none" stroke="#16233B" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/><path d="M57 61V49H45" fill="none" stroke="#16233B" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/><circle cx="36" cy="36" r="8" fill="#2A78D6"/></svg>
+          <h3>Autorregulación</h3>
+          <p>Convertir lo que sabemos hacer en hábitos de estudio: planificar, ejecutar y reflexionar.</p>
+          <p class="cita">Zimmerman (2002)</p>
+        </div>
+        <div class="concepto" style="--c:var(--monitorear)">
+          <svg viewBox="0 0 72 72" aria-hidden="true"><path d="M6 38c8-13 18-20 30-20s22 7 30 20c-8 13-18 20-30 20S14 51 6 38z" fill="none" stroke="#16233B" stroke-width="5" stroke-linejoin="round"/><circle cx="36" cy="38" r="10" fill="#0C6A57"/><circle cx="39.5" cy="34.5" r="3.2" fill="#fff"/><path d="M24 10c4-4 20-4 24 0" fill="none" stroke="#0C6A57" stroke-width="5" stroke-linecap="round"/></svg>
+          <h3>Metacognición</h3>
+          <p>Saber cómo pensamos y vigilar si de verdad estamos entendiendo.</p>
+          <p class="cita">Flavell (1979)</p>
+        </div>
+        <div class="concepto" style="--c:var(--ejecutar)">
+          <svg viewBox="0 0 72 72" aria-hidden="true"><path d="M36 6c3 12 19 18 19 36a19 19 0 0 1-38 0c0-9 5-14 9-18 1 6 4 9 7 10-2-10 0-19 3-28z" fill="#EB6834"/><path d="M36 38c2 6 9 8 9 15a9 9 0 0 1-18 0c0-5 3-8 5-10 1 3 2 4 4 5-1-4 0-7 0-10z" fill="#F9FAF6"/></svg>
+          <h3>Motivación</h3>
+          <p>Nos movemos más cuando nos sentimos capaces, con autonomía y acompañados.</p>
+          <p class="cita">Ryan y Deci (2000)</p>
+        </div>
+        <div class="concepto" style="--c:var(--sebas)">
+          <svg viewBox="0 0 72 72" aria-hidden="true"><circle cx="18" cy="28" r="8" fill="#EB6834"/><circle cx="54" cy="28" r="8" fill="#2A78D6"/><circle cx="36" cy="22" r="9" fill="#0C6A57"/><path d="M5 58c0-10 6-17 13-17s13 7 13 17" fill="none" stroke="#16233B" stroke-width="5" stroke-linecap="round"/><path d="M41 58c0-10 6-17 13-17s13 7 13 17" fill="none" stroke="#16233B" stroke-width="5" stroke-linecap="round"/><path d="M21 56c0-12 7-20 15-20s15 8 15 20" fill="none" stroke="#16233B" stroke-width="5" stroke-linecap="round"/></svg>
+          <h3>En equipo</h3>
+          <p>La regulación también se comparte: planificar, revisar y ajustar juntos.</p>
+          <p class="cita">Panadero (2017)</p>
+        </div>
+      </div>
+    </div>
+    <div class="notas">Explicamos rápido las cuatro ideas. La clave: autorregularse es planificar, hacer y revisar; la metacognición es darse cuenta de si entendimos; y en equipo esto se hace juntos.</div>
+  </section>
+
+  <!-- 5. PARTE 2 -->
+  <section class="slide divisor" style="background:var(--yulisa)" aria-label="Parte 2">
+    <span class="numero">2</span>
+    <div class="in">
+      <p class="etiqueta">Parte 2 del reto</p>
+      <h2>Comprender para regular</h2>
+      <p>Cognición, metacognición y motivación: cómo aprende cada uno y qué lo mueve.</p>
+      <span class="presenta" data-presenta="parte2"></span>
+    </div>
+    <svg class="lineas" viewBox="0 0 1280 120" preserveAspectRatio="none" aria-hidden="true"><path d="M0 40 H1280" stroke="#fff" stroke-opacity=".35" stroke-width="12"/><path d="M0 64 H1280" stroke="#fff" stroke-opacity=".3" stroke-width="12"/><path d="M0 88 H1280" stroke="#fff" stroke-opacity=".2" stroke-width="12"/></svg>
+    <div class="notas">Empieza la parte 2. Respondimos tres preguntas a partir de nuestros diagnósticos.</div>
+  </section>
+
+  <!-- 6. QUÉ HACEMOS -->
+  <section class="slide claro" aria-label="Qué hacemos para aprender">
+    <div class="in">
+      <p class="etiqueta" style="--c:var(--yulisa)">Parte 2: cognición</p>
+      <h2>¿Qué hacemos para aprender?</h2>
+      <div class="columnas">
+        <div class="respuesta" style="--c:var(--yulisa)"><div class="quien"><span class="avatar" style="--c:var(--yulisa);--t:44px" data-foto="">YM</span>Yulisa</div><p>Planifica primero: lee el material, divide las actividades y se pone metas medibles. Estudia con guías, apuntes, esquemas y resaltados.</p></div>
+        <div class="respuesta" style="--c:var(--jhon)"><div class="quien"><span class="avatar" style="--c:var(--jhon);--t:44px" data-foto="">JO</span>Jhon</div><p>Busca un ejemplo para que el tema le haga sentido. Si no entiende, investiga por su cuenta o le pregunta al profe, y toma apuntes para no desconectarse.</p></div>
+        <div class="respuesta" style="--c:var(--sebas)"><div class="quien"><span class="avatar" style="--c:var(--sebas);--t:44px" data-foto="">SO</span>Sebastian</div><p>Busca para qué sirve y se va a la práctica: arma un ejemplo, lo prueba, se equivoca y lo corrige. Si se traba, revisa documentación o le pide ayuda a un asistente de IA.</p></div>
+      </div>
+    </div>
+    <div class="notas">Cada uno cuenta lo que hace para aprender. Resaltar que los tres llegamos a lo práctico por caminos distintos.</div>
+  </section>
+
+  <!-- 7. CÓMO SABEMOS -->
+  <section class="slide claro" aria-label="Cómo sabemos si aprendemos">
+    <div class="in">
+      <p class="etiqueta" style="--c:var(--monitorear)">Parte 2: metacognición</p>
+      <h2>¿Cómo sabemos si estamos aprendiendo?</h2>
+      <div class="columnas">
+        <div class="respuesta" style="--c:var(--yulisa)"><div class="quien"><span class="avatar" style="--c:var(--yulisa);--t:44px" data-foto="">YM</span>Yulisa</div><p>Se hace preguntas sobre el tema, las resuelve y aplica lo aprendido a la vida diaria.</p></div>
+        <div class="respuesta" style="--c:var(--jhon)"><div class="quien"><span class="avatar" style="--c:var(--jhon);--t:44px" data-foto="">JO</span>Jhon</div><p>No se queda con dudas: busca o le escribe al profe hasta que todo le quede claro.</p></div>
+        <div class="respuesta" style="--c:var(--sebas)"><div class="quien"><span class="avatar" style="--c:var(--sebas);--t:44px" data-foto="">SO</span>Sebastian</div><p>Si lo hace funcionar sin copiar y lo puede explicar sencillo, lo aprendió. Si se enreda, le falta.</p></div>
+      </div>
+      <div class="dato"><strong>10</strong><p>técnicas de estudio revisadas: hacerse preguntas de práctica y repartir el estudio en varias sesiones salieron entre las más útiles. Subrayar y releer, solas, ayudan poco. <span style="opacity:.8">(Dunlosky et al., 2013)</span></p></div>
+    </div>
+    <div class="notas">Las preguntas que se hace Yulisa y los bloques cortos que propone Jhon coinciden con lo que la investigación muestra que funciona mejor. Por eso los vamos a usar todos.</div>
+  </section>
+
+  <!-- 8. QUÉ NOS IMPULSA -->
+  <section class="slide oscuro" aria-label="Qué nos impulsa">
+    <div class="in">
+      <p class="etiqueta" style="--c:var(--ejecutar)">Parte 2: motivación</p>
+      <h2>¿Qué nos impulsa a seguir?</h2>
+      <div class="impulsos">
+        <div class="impulso" style="--c:var(--yulisa);--ct:#B8471B"><span class="avatar" style="--c:var(--yulisa);--t:84px" data-foto="">YM</span><p><span class="nombre">Yulisa</span>Las ganas de saber y la satisfacción de un trabajo bien hecho.</p></div>
+        <div class="impulso" style="--c:var(--jhon)"><span class="avatar" style="--c:var(--jhon);--t:84px" data-foto="">JO</span><p><span class="nombre">Jhon</span>La persistencia: si se propone algo, lo intenta por difícil que sea.</p></div>
+        <div class="impulso" style="--c:var(--sebas)"><span class="avatar" style="--c:var(--sebas);--t:84px" data-foto="">SO</span><p><span class="nombre">Sebastian</span>Construir cosas que sirvan y devolverle a su región lo que aprende.</p></div>
+      </div>
+    </div>
+    <div class="notas">Cada uno dice con sus palabras qué lo motiva. Es la parte más personal; mejor contarlo que leerlo.</div>
+  </section>
+
+  <!-- 9. LO QUE COMPARTIMOS -->
+  <section class="slide claro" aria-label="Lo que compartimos">
+    <div class="in">
+      <p class="etiqueta" style="--c:var(--sebas)">Parte 2: síntesis</p>
+      <h2>Lo que compartimos y en lo que nos diferenciamos</h2>
+      <div class="dos">
+        <svg viewBox="0 0 520 430" aria-label="Diagrama de Venn de los tres integrantes" role="img">
+          <g style="mix-blend-mode:multiply">
+            <circle cx="190" cy="165" r="140" fill="#EB6834" fill-opacity=".55"/>
+            <circle cx="330" cy="165" r="140" fill="#2A78D6" fill-opacity=".6"/>
+            <circle cx="260" cy="280" r="140" fill="#0C6A57" fill-opacity=".55"/>
+          </g>
+          <text x="128" y="118" text-anchor="middle" font-family="Bricolage Grotesque, sans-serif" font-weight="800" font-size="24" fill="#16233B">Yulisa</text>
+          <text x="128" y="144" text-anchor="middle" font-family="Figtree, sans-serif" font-size="18" fill="#16233B">lee y planifica</text>
+          <text x="392" y="118" text-anchor="middle" font-family="Bricolage Grotesque, sans-serif" font-weight="800" font-size="24" fill="#16233B">Jhon</text>
+          <text x="392" y="144" text-anchor="middle" font-family="Figtree, sans-serif" font-size="18" fill="#16233B">ejemplos primero</text>
+          <text x="260" y="360" text-anchor="middle" font-family="Bricolage Grotesque, sans-serif" font-weight="800" font-size="24" fill="#16233B">Sebastian</text>
+          <text x="260" y="386" text-anchor="middle" font-family="Figtree, sans-serif" font-size="18" fill="#16233B">construye</text>
+          <text x="260" y="200" text-anchor="middle" font-family="Figtree, sans-serif" font-weight="800" font-size="17" fill="#16233B">tiempo justo,</text>
+          <text x="260" y="221" text-anchor="middle" font-family="Figtree, sans-serif" font-weight="800" font-size="17" fill="#16233B">práctica y</text>
+          <text x="260" y="242" text-anchor="middle" font-family="Figtree, sans-serif" font-weight="800" font-size="17" fill="#16233B">lo visual</text>
+        </svg>
+        <div>
+          <p><b>En común:</b> los tres trabajamos, así que el tiempo es nuestra barrera. Y aprendemos mejor con lo práctico y lo visual.</p>
+          <ul class="lista-dif">
+            <li style="--c:var(--yulisa)">Yulisa lee mucho y planifica con detalle.</li>
+            <li style="--c:var(--jhon)">Jhon necesita un ejemplo para engancharse.</li>
+            <li style="--c:var(--sebas)">Sebastian se va directo a la práctica.</li>
+          </ul>
+          <p class="remate">Cada uno cubre lo que al otro le cuesta.</p>
+        </div>
+      </div>
+    </div>
+    <div class="notas">El centro del diagrama es lo que compartimos. Las diferencias las vemos como una ventaja para repartirnos el trabajo.</div>
+  </section>
+
+  <!-- 10. PARTE 3 -->
+  <section class="slide divisor" style="background:var(--planificar)" aria-label="Parte 3">
+    <span class="numero">3</span>
+    <div class="in">
+      <p class="etiqueta">Parte 3 del reto</p>
+      <h2>Mapa de autorregulación</h2>
+      <p>Cuatro estaciones de un ciclo que se repite en cada entrega del proyecto.</p>
+      <span class="presenta" data-presenta="parte3"></span>
+    </div>
+    <svg class="lineas" viewBox="0 0 1280 120" preserveAspectRatio="none" aria-hidden="true"><path d="M0 40 H1280" stroke="#fff" stroke-opacity=".45" stroke-width="12"/><path d="M0 64 H1280" stroke="#fff" stroke-opacity=".3" stroke-width="12"/><path d="M0 88 H1280" stroke="#fff" stroke-opacity=".18" stroke-width="12"/></svg>
+    <div class="notas">Empieza la parte 3. Vamos a recorrer el ciclo estación por estación.</div>
+  </section>
+
+  <!-- 11. EL CICLO -->
+  <section class="slide oscuro" aria-label="El ciclo completo">
+    <div class="in">
+      <p class="etiqueta" style="--c:var(--evaluar)">Parte 3: el ciclo</p>
+      <h2>Nuestro ciclo de autorregulación</h2>
+      <div style="flex:1;display:grid;place-items:center" data-mapa="ciclo"></div>
+    </div>
+    <div class="notas">Las tres líneas somos nosotros y pasamos juntos por las cuatro estaciones. Al terminar una entrega, el ciclo vuelve a empezar.</div>
+  </section>
+
+  <!-- 12. PLANIFICAR -->
+  <section class="slide claro fase" style="--c:var(--planificar)" aria-label="Planificar">
+    <div class="in">
+      <div class="izq">
+        <p class="etiqueta">Estación 1 de 4</p>
+        <h2>Planificar</h2>
+        <p class="cuando">Antes de aprender</p>
+        <div class="ilus">
+          <svg viewBox="0 0 320 260" width="330" aria-hidden="true">
+            <rect x="34" y="40" width="210" height="180" rx="22" fill="#fff" stroke="#16233B" stroke-width="5"/>
+            <path d="M34 62a22 22 0 0 1 22-22h166a22 22 0 0 1 22 22v22H34z" fill="#2A78D6" stroke="#16233B" stroke-width="5"/>
+            <rect x="78" y="24" width="12" height="34" rx="6" fill="#16233B"/><rect x="188" y="24" width="12" height="34" rx="6" fill="#16233B"/>
+            <g fill="#E2E8DC"><rect x="58" y="104" width="34" height="30" rx="8"/><rect x="104" y="104" width="34" height="30" rx="8"/><rect x="150" y="104" width="34" height="30" rx="8"/><rect x="196" y="104" width="30" height="30" rx="8"/><rect x="58" y="146" width="34" height="30" rx="8"/><rect x="104" y="146" width="34" height="30" rx="8"/><rect x="150" y="146" width="34" height="30" rx="8"/></g>
+            <rect x="58" y="104" width="34" height="30" rx="8" fill="#2A78D6"/><path d="M66 119l6 6 12-12" fill="none" stroke="#fff" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>
+            <rect x="104" y="104" width="34" height="30" rx="8" fill="#2A78D6"/><path d="M112 119l6 6 12-12" fill="none" stroke="#fff" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>
+            <rect x="150" y="146" width="34" height="30" rx="8" fill="#EB6834"/>
+            <circle cx="248" cy="192" r="50" fill="#2A78D6" stroke="#16233B" stroke-width="5"/>
+            <path d="M248 162v32l20 12" fill="none" stroke="#16233B" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/>
+          </svg>
+        </div>
+      </div>
+      <div class="der">
+        <div class="guia"><b>Preguntas guía</b>¿Qué necesito aprender y para qué? ¿De cuánto tiempo dispongo? ¿Qué recursos necesito? ¿Cómo organizaré mi estudio?</div>
+        <ul class="acciones">
+          <li>Leemos juntos lo que pide cada entrega y la partimos en tareas con responsable y fecha.</li>
+          <li>Cada uno dice con honestidad cuántas horas tiene esa semana.</li>
+          <li>Anotamos todo en un tablero compartido con metas medibles para la semana.</li>
+        </ul>
+        <span class="aporte" style="--a:var(--yulisa)"><i></i>Metas medibles y lista de pendientes: aporte de Yulisa</span>
+      </div>
+    </div>
+    <div class="notas">Planificar es lo primero que hacemos con cada entrega. Lo más importante: que cada uno diga con honestidad cuánto tiempo tiene.</div>
+  </section>
+
+  <!-- 13. EJECUTAR -->
+  <section class="slide claro fase" style="--c:var(--ejecutar)" aria-label="Ejecutar">
+    <div class="in">
+      <div class="izq">
+        <p class="etiqueta">Estación 2 de 4</p>
+        <h2>Ejecutar</h2>
+        <p class="cuando">Mientras aprendemos</p>
+        <div class="ilus">
+          <svg viewBox="0 0 320 260" width="330" aria-hidden="true">
+            <rect x="46" y="36" width="228" height="150" rx="16" fill="#16233B" stroke="#16233B" stroke-width="5"/>
+            <g stroke-linecap="round" stroke-width="10">
+              <path d="M72 70h56" stroke="#EB6834"/><path d="M140 70h40" stroke="#0C6A57"/>
+              <path d="M92 96h80" stroke="#2A78D6"/><path d="M184 96h40" stroke="#2A78D6"/>
+              <path d="M92 122h44" stroke="#EB6834"/><path d="M148 122h70" stroke="#0C6A57"/>
+              <path d="M72 148h60" stroke="#0C6A57"/>
+            </g>
+            <path d="M22 190h276l-20 30H42z" fill="#C3CCBF" stroke="#16233B" stroke-width="5" stroke-linejoin="round"/>
+            <circle cx="262" cy="40" r="34" fill="#EB6834" stroke="#16233B" stroke-width="5"/>
+            <text x="262" y="52" text-anchor="middle" font-family="Bricolage Grotesque, sans-serif" font-weight="800" font-size="32" fill="#fff">{ }</text>
+          </svg>
+        </div>
+      </div>
+      <div class="der">
+        <div class="guia"><b>Preguntas guía</b>¿Qué estrategia utilizaré? ¿Cómo registraré lo que voy comprendiendo? ¿Qué haré cuando encuentre una dificultad?</div>
+        <ul class="acciones">
+          <li>Estudiamos en bloques cortos y agendados, con pausas breves.</li>
+          <li>Registramos lo que entendemos en apuntes, esquemas y un documento compartido.</li>
+          <li>Cada tema teórico lo bajamos a un ejercicio con datos del proyecto.</li>
+          <li>Si alguien se traba más de un día, avisa en el grupo.</li>
+        </ul>
+        <span class="aporte" style="--a:var(--jhon)"><i></i>Bloques cortos con pausa: aporte de Jhon</span>
+      </div>
+    </div>
+    <div class="notas">En la ejecución usamos los bloques cortos que propuso Jhon contra la procrastinación, y la idea de Sebastian de convertir la teoría en ejercicios con datos reales.</div>
+  </section>
+
+  <!-- 14. MONITOREAR -->
+  <section class="slide claro fase" style="--c:var(--monitorear)" aria-label="Monitorear">
+    <div class="in">
+      <div class="izq">
+        <p class="etiqueta">Estación 3 de 4</p>
+        <h2>Monitorear</h2>
+        <p class="cuando">Comprobar el aprendizaje</p>
+        <div class="ilus">
+          <svg viewBox="0 0 320 260" width="330" aria-hidden="true">
+            <rect x="30" y="40" width="210" height="160" rx="20" fill="#fff" stroke="#16233B" stroke-width="5"/>
+            <path d="M56 70v106h162" fill="none" stroke="#C3CCBF" stroke-width="5" stroke-linecap="round"/>
+            <polyline points="66,160 104,138 140,148 178,100 208,82" fill="none" stroke="#0C6A57" stroke-width="8" stroke-linecap="round" stroke-linejoin="round"/>
+            <g fill="#fff" stroke="#0C6A57" stroke-width="5"><circle cx="104" cy="138" r="7"/><circle cx="178" cy="100" r="7"/></g>
+            <circle cx="222" cy="160" r="48" fill="#E2E8DC" fill-opacity=".85" stroke="#16233B" stroke-width="8"/>
+            <path d="M256 196l40 40" stroke="#16233B" stroke-width="16" stroke-linecap="round"/>
+            <path d="M200 160l14 14 26-28" fill="none" stroke="#0C6A57" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/>
+          </svg>
+        </div>
+      </div>
+      <div class="der">
+        <div class="guia"><b>Preguntas guía</b>¿Cómo comprobaré que estoy comprendiendo? ¿Qué señales me indican que debo cambiar de estrategia? ¿Cuándo y a quién pediré ayuda?</div>
+        <ul class="acciones">
+          <li>Nos hacemos preguntas de práctica sobre cada tema.</li>
+          <li>Cada semana mostramos algo que funcione y lo explicamos con nuestras palabras.</li>
+          <li>Señal de alerta: no poder explicar lo que hicimos o llevar dos sesiones sin avanzar.</li>
+          <li>Pedimos ayuda primero al equipo y, si no se resuelve, al profesor.</li>
+        </ul>
+        <span class="aporte" style="--a:var(--sebas)"><i></i>Explicarlo con nuestras palabras: aporte de Sebastian</span>
+      </div>
+    </div>
+    <div class="notas">Monitorear es darnos cuenta a tiempo. Si no podemos explicar algo, no lo entendimos. Primero nos ayudamos entre nosotros y luego vamos al profe.</div>
+  </section>
+
+  <!-- 15. EVALUAR -->
+  <section class="slide claro fase" style="--c:var(--evaluar)" aria-label="Evaluar y ajustar">
+    <div class="in">
+      <div class="izq">
+        <p class="etiqueta">Estación 4 de 4</p>
+        <h2>Evaluar y ajustar</h2>
+        <p class="cuando">Después de aprender</p>
+        <div class="ilus">
+          <svg viewBox="0 0 320 260" width="330" aria-hidden="true">
+            <circle cx="140" cy="140" r="100" fill="#4C5870" stroke="#16233B" stroke-width="5"/>
+            <circle cx="140" cy="140" r="70" fill="#fff"/>
+            <circle cx="140" cy="140" r="44" fill="#4C5870"/>
+            <circle cx="140" cy="140" r="18" fill="#fff"/>
+            <path d="M286 22L148 132" stroke="#16233B" stroke-width="7" stroke-linecap="round"/>
+            <path d="M286 22l-6 26 22-4z" fill="#EB6834" stroke="#16233B" stroke-width="4" stroke-linejoin="round"/>
+            <circle cx="148" cy="132" r="7" fill="#16233B"/>
+            <circle cx="262" cy="210" r="34" fill="#2A78D6" stroke="#16233B" stroke-width="5"/>
+            <path d="M276 202a15 15 0 1 0 2 14" fill="none" stroke="#16233B" stroke-width="5" stroke-linecap="round"/>
+            <path d="M280 190v13h-13" fill="none" stroke="#16233B" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/>
+          </svg>
+        </div>
+      </div>
+      <div class="der">
+        <div class="guia"><b>Preguntas guía</b>¿Qué aprendí realmente? ¿Qué dificultades permanecieron? ¿Qué estrategia funcionó? ¿Qué debo modificar para la próxima actividad?</div>
+        <ul class="acciones">
+          <li>Al cerrar cada entrega revisamos qué salió bien, qué costó y qué cambiamos.</li>
+          <li>Cada integrante revisa el trabajo de otro.</li>
+          <li>Lo anotamos en la bitácora del equipo para la siguiente actividad.</li>
+        </ul>
+        <span class="aporte" style="--a:var(--yulisa)"><i></i>Revisión cruzada entre compañeros: aporte de Yulisa</span>
+      </div>
+    </div>
+    <div class="notas">Al final de cada entrega nos detenemos a revisar. Lo que anotamos en la bitácora es lo que ajustamos en el siguiente ciclo.</div>
+  </section>
+
+  <!-- 16. PARTE 4 -->
+  <section class="slide divisor" style="background:var(--grabado)" aria-label="Parte 4">
+    <span class="numero">4</span>
+    <div class="in">
+      <p class="etiqueta">Parte 4 del reto</p>
+      <h2>El proyecto integrador</h2>
+      <p>Sistema inteligente para analizar datos académicos de estudiantes: qué nos va a pedir y cómo lo vamos a enfrentar.</p>
+      <span class="presenta" data-presenta="parte4"></span>
+    </div>
+    <svg class="lineas" viewBox="0 0 1280 120" preserveAspectRatio="none" aria-hidden="true"><path d="M0 40 H1280" stroke="#fff" stroke-opacity=".45" stroke-width="12"/><path d="M0 64 H1280" stroke="#fff" stroke-opacity=".3" stroke-width="12"/><path d="M0 88 H1280" stroke="#fff" stroke-opacity=".18" stroke-width="12"/></svg>
+    <div class="notas">Empieza la parte 4: qué necesitamos para el proyecto, qué dificultades vemos y cómo nos vamos a organizar.</div>
+  </section>
+
+  <!-- 17. CONOCIMIENTOS Y HABILIDADES -->
+  <section class="slide claro" aria-label="Conocimientos y habilidades">
+    <div class="in">
+      <p class="etiqueta" style="--c:var(--sebas)">Parte 4: lo que necesitamos</p>
+      <h2>Conocimientos y habilidades</h2>
+      <div class="dos" style="grid-template-columns: 470px 1fr; align-items:start">
+        <svg viewBox="0 0 480 340" aria-label="Ilustración de un tablero de análisis de datos" role="img">
+          <rect x="6" y="6" width="468" height="328" rx="22" fill="#fff" stroke="#16233B" stroke-width="5"/>
+          <path d="M6 28a22 22 0 0 1 22-22h424a22 22 0 0 1 22 22v18H6z" fill="#16233B"/>
+          <circle cx="32" cy="26" r="7" fill="#EB6834"/><circle cx="54" cy="26" r="7" fill="#2A78D6"/><circle cx="76" cy="26" r="7" fill="#0C6A57"/>
+          <rect x="6" y="46" width="78" height="288" fill="#16233B"/>
+          <g fill="#4C5870"><rect x="24" y="70" width="42" height="10" rx="5"/><rect x="24" y="96" width="42" height="10" rx="5"/><rect x="24" y="122" width="42" height="10" rx="5"/></g>
+          <rect x="24" y="70" width="42" height="10" rx="5" fill="#0C6A57"/>
+          <g><rect x="104" y="66" width="108" height="54" rx="12" fill="#EEF1EA"/><rect x="104" y="66" width="108" height="8" rx="4" fill="#2A78D6"/>
+             <rect x="224" y="66" width="108" height="54" rx="12" fill="#EEF1EA"/><rect x="224" y="66" width="108" height="8" rx="4" fill="#EB6834"/>
+             <rect x="344" y="66" width="108" height="54" rx="12" fill="#EEF1EA"/><rect x="344" y="66" width="108" height="8" rx="4" fill="#2A78D6"/></g>
+          <g fill="#C3CCBF"><rect x="118" y="90" width="60" height="10" rx="5"/><rect x="238" y="90" width="44" height="10" rx="5"/><rect x="358" y="90" width="70" height="10" rx="5"/></g>
+          <rect x="104" y="136" width="208" height="178" rx="14" fill="#EEF1EA"/>
+          <g><rect x="124" y="236" width="26" height="58" rx="6" fill="#2A78D6"/><rect x="160" y="200" width="26" height="94" rx="6" fill="#0C6A57"/><rect x="196" y="218" width="26" height="76" rx="6" fill="#2A78D6"/><rect x="232" y="170" width="26" height="124" rx="6" fill="#EB6834"/><rect x="268" y="190" width="26" height="104" rx="6" fill="#0C6A57"/></g>
+          <rect x="324" y="136" width="128" height="178" rx="14" fill="#EEF1EA"/>
+          <circle cx="388" cy="200" r="40" fill="none" stroke="#E2E8DC" stroke-width="18"/>
+          <circle cx="388" cy="200" r="40" fill="none" stroke="#0C6A57" stroke-width="18" stroke-dasharray="150 252" transform="rotate(-90 388 200)"/>
+          <circle cx="388" cy="200" r="40" fill="none" stroke="#2A78D6" stroke-width="18" stroke-dasharray="60 252" stroke-dashoffset="-150" transform="rotate(-90 388 200)"/>
+          <polyline points="344,292 370,276 394,282 420,262 438,256" fill="none" stroke="#EB6834" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/>
+        </svg>
+        <div>
+          <p class="bloque-t">Conocimientos</p>
+          <ul class="chips" style="--c:var(--planificar)">
+            <li>Python y pandas</li><li>Estadística</li><li>Bases de datos y SQL</li><li>Visualización de datos</li><li>Aprendizaje automático</li><li>Git y GitHub</li><li>Lectura crítica</li><li>Fundamentos matemáticos</li>
+          </ul>
+          <p class="bloque-t">Habilidades</p>
+          <ul class="chips" style="--c:var(--yulisa)">
+            <li>Responsabilidad</li><li>Disciplina</li><li>Manejo del tiempo</li><li>Trabajo en equipo</li><li>Tolerancia a la frustración</li><li>Cuidado de los datos personales</li>
+          </ul>
+        </div>
+      </div>
+    </div>
+    <div class="notas">Para analizar datos de estudiantes necesitamos programación, estadística y bases de datos. Y como son datos personales, hay que cuidarlos.</div>
+  </section>
+
+  <!-- 18. DIFICULTADES Y SOLUCIONES -->
+  <section class="slide claro" aria-label="Dificultades y cómo nos organizamos">
+    <div class="in">
+      <p class="etiqueta" style="--c:var(--ejecutar)">Parte 4: cómo nos organizamos</p>
+      <h2>Lo que nos puede pasar y qué vamos a hacer</h2>
+      <div class="encab-par"><span>Dificultad</span><span>Cómo la enfrentamos</span></div>
+      <div class="pares">
+        <div class="par"><div class="prob">Horarios distintos: los tres trabajamos.</div><svg width="40" height="24" viewBox="0 0 40 24" aria-hidden="true"><path d="M2 12h32m-10-9l10 9-10 9" fill="none" stroke="#16233B" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/></svg><div class="sol">Mensajería para el día a día y una reunión corta cada semana.</div></div>
+        <div class="par"><div class="prob">Apenas nos conocemos y la comunicación puede fallar.</div><svg width="40" height="24" viewBox="0 0 40 24" aria-hidden="true"><path d="M2 12h32m-10-9l10 9-10 9" fill="none" stroke="#16233B" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/></svg><div class="sol">Tareas con responsable y fecha en un tablero compartido.</div></div>
+        <div class="par"><div class="prob">Ritmos de trabajo diferentes.</div><svg width="40" height="24" viewBox="0 0 40 24" aria-hidden="true"><path d="M2 12h32m-10-9l10 9-10 9" fill="none" stroke="#16233B" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/></svg><div class="sol">Documentos compartidos para avanzar cada uno a su ritmo.</div></div>
+        <div class="par"><div class="prob">Niveles distintos de programación.</div><svg width="40" height="24" viewBox="0 0 40 24" aria-hidden="true"><path d="M2 12h32m-10-9l10 9-10 9" fill="none" stroke="#16233B" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/></svg><div class="sol">Roles por fortalezas y rotación para que todos programen.</div></div>
+      </div>
+    </div>
+    <div class="notas">Cada dificultad tiene su respuesta. La más delicada es la última: que la parte técnica no quede en una sola persona.</div>
+  </section>
+
+  <!-- 19. AVANCE Y ROLES -->
+  <section class="slide oscuro" aria-label="Cómo sabremos que avanzamos">
+    <div class="in">
+      <p class="etiqueta" style="--c:var(--jhon)">Parte 4: el avance</p>
+      <h2>¿Cómo sabremos que vamos bien?</h2>
+      <ul class="checks">
+        <li><svg width="40" height="40" viewBox="0 0 40 40" aria-hidden="true"><circle cx="20" cy="20" r="20" fill="#0C6A57"/><path d="M12 20.5l5.5 5.5L28.5 15" fill="none" stroke="#16233B" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/></svg>Cada tarea terminada la revisa otro compañero.</li>
+        <li><svg width="40" height="40" viewBox="0 0 40 40" aria-hidden="true"><circle cx="20" cy="20" r="20" fill="#2A78D6"/><path d="M12 20.5l5.5 5.5L28.5 15" fill="none" stroke="#16233B" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/></svg>Cada semana hay algo nuevo funcionando.</li>
+        <li><svg width="40" height="40" viewBox="0 0 40 40" aria-hidden="true"><circle cx="20" cy="20" r="20" fill="#EB6834"/><path d="M12 20.5l5.5 5.5L28.5 15" fill="none" stroke="#16233B" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/></svg>Los tres lo podemos explicar. Si no, revisamos el plan.</li>
+      </ul>
+      <div class="roles">
+        <div class="rol" style="--c:var(--sebas)"><span class="avatar" style="--c:var(--sebas);--t:58px" data-foto="">SO</span><p><b>Sebastian</b>Guía la parte técnica y explica el código.</p></div>
+        <div class="rol" style="--c:var(--yulisa);--ct:#B8471B"><span class="avatar" style="--c:var(--yulisa);--t:58px" data-foto="">YM</span><p><b>Yulisa</b>Lidera la documentación y la lectura crítica.</p></div>
+        <div class="rol" style="--c:var(--jhon)"><span class="avatar" style="--c:var(--jhon);--t:58px" data-foto="">JO</span><p><b>Jhon</b>Prueba lo que vamos construyendo.</p></div>
+      </div>
+      <p class="nota-propuesta">Roles por fortalezas, sin encasillarnos: cada cierto tiempo rotamos.</p>
+    </div>
+    <div class="notas">Así medimos el avance. Los roles salen de lo que cada uno hace mejor, pero vamos a rotar para que todos aprendamos de todo.</div>
+  </section>
+
+  <!-- 20. ESTRATEGIAS -->
+  <section class="slide claro" aria-label="Estrategias de aprendizaje autónomo">
+    <div class="in">
+      <p class="etiqueta" style="--c:var(--monitorear)">Parte 4: estrategias</p>
+      <h2>Estrategias de aprendizaje autónomo</h2>
+      <div class="dos" style="grid-template-columns: 400px 1fr">
+        <svg viewBox="0 0 380 380" aria-label="Ciclo de aprendizaje experiencial de Kolb" role="img">
+          <circle cx="190" cy="190" r="122" fill="none" stroke="#C3CCBF" stroke-width="6" stroke-dasharray="4 12" stroke-linecap="round"/>
+          <path d="M262 92a122 122 0 0 1 28 46" fill="none" stroke="#16233B" stroke-width="5" stroke-linecap="round"/><path d="M282 128l9 14 6-16" fill="none" stroke="#16233B" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/>
+          <path d="M288 262a122 122 0 0 1-46 28" fill="none" stroke="#16233B" stroke-width="5" stroke-linecap="round"/><path d="M252 282l-14 9 16 6" fill="none" stroke="#16233B" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/>
+          <path d="M118 288a122 122 0 0 1-28-46" fill="none" stroke="#16233B" stroke-width="5" stroke-linecap="round"/><path d="M98 252l-9-14-6 16" fill="none" stroke="#16233B" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/>
+          <path d="M92 118a122 122 0 0 1 46-28" fill="none" stroke="#16233B" stroke-width="5" stroke-linecap="round"/><path d="M128 98l14-9-16-6" fill="none" stroke="#16233B" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/>
+          <g font-family="Figtree, sans-serif" font-weight="800" font-size="17" text-anchor="middle">
+            <circle cx="190" cy="68" r="52" fill="#EB6834"/><text x="190" y="64" fill="#fff">Vivir la</text><text x="190" y="84" fill="#fff">experiencia</text>
+            <circle cx="312" cy="190" r="52" fill="#0C6A57"/><text x="312" y="196" fill="#fff">Reflexionar</text>
+            <circle cx="190" cy="312" r="52" fill="#2A78D6"/><text x="190" y="308" fill="#fff">Sacar</text><text x="190" y="328" fill="#fff">conceptos</text>
+            <circle cx="68" cy="190" r="52" fill="#4C5870"/><text x="68" y="186" fill="#fff">Volver a</text><text x="68" y="206" fill="#fff">probar</text>
+          </g>
+          <text x="190" y="186" text-anchor="middle" font-family="Bricolage Grotesque, sans-serif" font-weight="800" font-size="22" fill="#16233B">Ciclo de</text>
+          <text x="190" y="210" text-anchor="middle" font-family="Bricolage Grotesque, sans-serif" font-weight="800" font-size="22" fill="#16233B">Kolb</text>
+        </svg>
+        <div class="estrategias">
+          <div class="estrategia" style="--c:var(--ejecutar)"><h3>Aprender de la experiencia</h3><p>Probar, reflexionar, sacar conceptos y volver a probar. Lo propuso Yulisa (Kolb, 1984).</p></div>
+          <div class="estrategia" style="--c:var(--planificar)"><h3>Autorregularnos</h3><p>Detectar lo que necesitamos, fijar objetivos, planificar y ajustar sobre la marcha (Zimmerman, 2002).</p></div>
+          <div class="estrategia" style="--c:var(--sebas)"><h3>Enseñarnos entre nosotros</h3><p>Prepararse para explicar mejora la comprensión, y enseñar ayuda a recordar después (Fiorella y Mayer, 2013).</p></div>
+        </div>
+      </div>
+    </div>
+    <div class="notas">Tres estrategias. La de enseñarnos entre nosotros es la que más vamos a usar: el que entiende algo se lo explica a los otros dos.</div>
+  </section>
+
+  <!-- 21. ACUERDOS -->
+  <section class="slide claro" aria-label="Acuerdos del equipo">
+    <div class="in">
+      <p class="etiqueta" style="--c:var(--monitorear)">Compromisos del semestre</p>
+      <h2>Acuerdos del equipo</h2>
+      <ul class="acuerdos">
+        <li style="--c:var(--yulisa)"><b>1</b>Revisar el grupo al menos una vez al día y responder.</li>
+        <li style="--c:var(--jhon)"><b>2</b>Reunirnos una vez por semana, aunque sea media hora.</li>
+        <li style="--c:var(--sebas)"><b>3</b>Partir cada entrega en tareas con responsable y fecha.</li>
+        <li style="--c:var(--evaluar)"><b>4</b>Avisar a tiempo si no vamos a cumplir.</li>
+        <li style="--c:var(--yulisa)"><b>5</b>Revisar el trabajo de otro antes de darlo por terminado.</li>
+        <li style="--c:var(--jhon)"><b>6</b>Explicarles a los demás lo que cada uno aprenda.</li>
+        <li style="--c:var(--sebas)"><b>7</b>Escribir cada semana en la bitácora qué funcionó y qué cambiamos.</li>
+        <li style="--c:var(--evaluar)"><b>8</b>Cuidar los datos de los estudiantes que usemos.</li>
+      </ul>
+    </div>
+    <div class="notas">Leemos los acuerdos entre los tres, uno cada uno, para mostrar que son compromisos de todos.</div>
+  </section>
+
+  <!-- 22. CIERRE -->
+  <section class="slide oscuro cierre" aria-label="Cierre">
+    <div class="in">
+      <h1>¡Gracias!</h1>
+      <p class="sub">Yulisa, Jhon y Sebastian, Equipo 1</p>
+      <div class="declaracion">
+        <b>Ideas propias y uso de IA</b>
+        <p>Las ideas, los diagnósticos y los acuerdos son del equipo. Usamos Claude (Anthropic, 2026) para integrar los aportes, pulir la redacción, verificar fuentes y construir esta presentación. Revisamos todo y respondemos por el contenido.</p>
+      </div>
+    </div>
+    <svg class="lineas" viewBox="0 0 1280 120" preserveAspectRatio="none" aria-hidden="true"><path d="M0 40 H1280" stroke="#EB6834" stroke-width="12"/><path d="M0 64 H1280" stroke="#2A78D6" stroke-width="12"/><path d="M0 88 H1280" stroke="#0C6A57" stroke-width="12"/></svg>
+    <div class="notas">Agradecemos y mencionamos que las ideas son nuestras y que usamos IA como apoyo, tal como lo declaramos en la guía escrita.</div>
+  </section>
+
+  <!-- 23. FUENTES -->
+  <section class="slide claro" aria-label="Fuentes">
+    <div class="in">
+      <p class="etiqueta" style="--c:var(--planificar)">Referencias</p>
+      <h2 style="font-size:44px;margin-bottom:20px">Fuentes</h2>
+      <ul class="refs">
+        <li>Anthropic. (2026). <i>Claude Opus 5.5</i> [Modelo de lenguaje de gran tamaño]. <a href="https://claude.ai">https://claude.ai</a></li>
+        <li>Dunlosky, J., Rawson, K. A., Marsh, E. J., Nathan, M. J., y Willingham, D. T. (2013). Improving students' learning with effective learning techniques. <i>Psychological Science in the Public Interest, 14</i>(1), 4–58. <a href="https://doi.org/10.1177/1529100612453266">https://doi.org/10.1177/1529100612453266</a></li>
+        <li>Fiorella, L., y Mayer, R. E. (2013). The relative benefits of learning by teaching and teaching expectancy. <i>Contemporary Educational Psychology, 38</i>(4), 281–288. <a href="https://doi.org/10.1016/j.cedpsych.2013.06.001">https://doi.org/10.1016/j.cedpsych.2013.06.001</a></li>
+        <li>Flavell, J. H. (1979). Metacognition and cognitive monitoring. <i>American Psychologist, 34</i>(10), 906–911. <a href="https://doi.org/10.1037/0003-066X.34.10.906">https://doi.org/10.1037/0003-066X.34.10.906</a></li>
+        <li>Kolb, D. A. (1984). <i>Experiential learning: Experience as the source of learning and development</i>. Prentice-Hall.</li>
+        <li>Panadero, E. (2017). A review of self-regulated learning: Six models and four directions for research. <i>Frontiers in Psychology, 8</i>, Artículo 422. <a href="https://doi.org/10.3389/fpsyg.2017.00422">https://doi.org/10.3389/fpsyg.2017.00422</a></li>
+        <li>Ryan, R. M., y Deci, E. L. (2000). Self-determination theory and the facilitation of intrinsic motivation. <i>American Psychologist, 55</i>(1), 68–78. <a href="https://doi.org/10.1037/0003-066X.55.1.68">https://doi.org/10.1037/0003-066X.55.1.68</a></li>
+        <li>Zimmerman, B. J. (2002). Becoming a self-regulated learner: An overview. <i>Theory Into Practice, 41</i>(2), 64–70. <a href="https://doi.org/10.1207/s15430421tip4102_2">https://doi.org/10.1207/s15430421tip4102_2</a></li>
+      </ul>
+    </div>
+    <div class="notas">Diapositiva de referencias. No hace falta leerla.</div>
+  </section>
+
+</main>
+
+<div class="panel-notas" id="panel-notas" hidden aria-live="polite"></div>
+<nav class="controles" aria-label="Controles de la presentación">
+  <button id="btn-ant" aria-label="Diapositiva anterior"><svg width="20" height="20" viewBox="0 0 20 20" aria-hidden="true"><path d="M12.5 4l-6 6 6 6" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
+  <span class="contador" id="contador">1 / 1</span>
+  <button id="btn-sig" aria-label="Diapositiva siguiente"><svg width="20" height="20" viewBox="0 0 20 20" aria-hidden="true"><path d="M7.5 4l6 6-6 6" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
+  <button id="btn-notas" aria-label="Mostrar notas del orador (N)" aria-pressed="false"><svg width="20" height="20" viewBox="0 0 20 20" aria-hidden="true"><path d="M4 3h12v14H4zM7 7h6M7 10h6M7 13h4" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg></button>
+  <button id="btn-full" aria-label="Pantalla completa (F)"><svg width="20" height="20" viewBox="0 0 20 20" aria-hidden="true"><path d="M3 8V3h5M12 3h5v5M17 12v5h-5M8 17H3v-5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
+</nav>
+<div class="progreso" aria-hidden="true"><i id="barra"></i></div>
+
+<script>
+/* Quién presenta cada parte. Si queda vacío, no se muestra. */
+const PRESENTA = {
+  parte2: "",
+  parte3: "",
+  parte4: ""
+};
+
+/* ---------- Mapa en circuito (portada y diapositiva del ciclo) ---------- */
+function rectRedondo(x1, y1, x2, y2, r) {
+  return `M ${x1 + r} ${y1} H ${x2 - r} A ${r} ${r} 0 0 1 ${x2} ${y1 + r} V ${y2 - r} A ${r} ${r} 0 0 1 ${x2 - r} ${y2} H ${x1 + r} A ${r} ${r} 0 0 1 ${x1} ${y2 - r} V ${y1 + r} A ${r} ${r} 0 0 1 ${x1 + r} ${y1} Z`;
+}
+function mapa(conEtiquetas, oscuro) {
+  const colores = ["#EB6834", "#2A78D6", "#0C6A57"];
+  const lineas = colores.map((c, i) => {
+    const d = i * 14;
+    return `<path class="trazo t${i + 1}" fill="none" stroke="${c}" stroke-width="10" stroke-linecap="round" d="${rectRedondo(100 + d, 90 + d, 900 - d, 350 - d, 92 - d)}"/>`;
+  }).join("");
+  const fases = [
+    { n: "Planificar", c: "#2A78D6", x: 330, arriba: true, s: "Antes de aprender" },
+    { n: "Ejecutar", c: "#EB6834", x: 670, arriba: true, s: "Mientras aprendemos" },
+    { n: "Monitorear", c: "#0C6A57", x: 670, arriba: false, s: "Comprobar" },
+    { n: "Evaluar y ajustar", c: "#4C5870", x: 330, arriba: false, s: "Después de aprender" }
+  ];
+  const texto = oscuro ? "#FFFFFF" : "#16233B";
+  const sub = oscuro ? "#4C5870" : "#4C5870";
+  const est = fases.map(f => {
+    const y = f.arriba ? 74 : 310;
+    let et = "";
+    if (conEtiquetas) {
+      et = f.arriba
+        ? `<text x="${f.x}" y="34" text-anchor="middle" font-family="Bricolage Grotesque, sans-serif" font-weight="800" font-size="30" fill="${texto}">${f.n}</text><text x="${f.x}" y="58" text-anchor="middle" font-family="Figtree, sans-serif" font-size="19" fill="${sub}">${f.s}</text>`
+        : `<text x="${f.x}" y="404" text-anchor="middle" font-family="Bricolage Grotesque, sans-serif" font-weight="800" font-size="30" fill="${texto}">${f.n}</text><text x="${f.x}" y="428" text-anchor="middle" font-family="Figtree, sans-serif" font-size="19" fill="${sub}">${f.s}</text>`;
+    }
+    return `<rect x="${f.x - 24}" y="${y}" width="48" height="56" rx="24" fill="${f.c}" stroke="#F9FAF6" stroke-width="5"/>${et}`;
+  }).join("");
+  const flecha = oscuro ? "#fff" : "#16233B";
+  const flechas = `
+    <path d="M490 66 h16 m-8 -8 l8 8 l-8 8" fill="none" stroke="${flecha}" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"/>
+    <path d="M928 212 v16 m-8 -8 l8 8 l8 -8" fill="none" stroke="${flecha}" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"/>
+    <path d="M510 376 h-16 m8 -8 l-8 8 l8 8" fill="none" stroke="${flecha}" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"/>
+    <path d="M72 228 v-16 m-8 8 l8 -8 l8 8" fill="none" stroke="${flecha}" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"/>`;
+  const centro = conEtiquetas
+    ? `<text x="500" y="212" text-anchor="middle" font-family="Bricolage Grotesque, sans-serif" font-weight="800" font-size="26" fill="${texto}">Proyecto integrador</text><text x="500" y="244" text-anchor="middle" font-family="Figtree, sans-serif" font-size="20" fill="${sub}">Sistema inteligente para analizar</text><text x="500" y="270" text-anchor="middle" font-family="Figtree, sans-serif" font-size="20" fill="${sub}">datos académicos de estudiantes</text>`
+    : `<text x="500" y="230" text-anchor="middle" font-family="Bricolage Grotesque, sans-serif" font-weight="800" font-size="34" fill="${texto}">Equipo 1</text>`;
+  const vb = conEtiquetas ? "0 0 1000 440" : "40 50 920 340";
+  return `<svg viewBox="${vb}" width="100%" aria-hidden="true">${lineas}${flechas}${centro}${est}</svg>`;
+}
+document.querySelector('[data-mapa="portada"]').innerHTML = mapa(false, false);
+document.querySelector('[data-mapa="ciclo"]').innerHTML = mapa(true, false);
+
+/* ---------- Fotos y presentadores ---------- */
+document.querySelectorAll(".avatar[data-foto]").forEach(a => {
+  const src = a.dataset.foto.trim();
+  if (src) { const img = new Image(); img.src = src; img.alt = ""; a.appendChild(img); }
+});
+document.querySelectorAll("[data-presenta]").forEach(e => {
+  const quien = (PRESENTA[e.dataset.presenta] || "").trim();
+  if (quien) e.textContent = "Presenta: " + quien;
+});
+
+/* ---------- Navegación ---------- */
+const slides = [...document.querySelectorAll(".slide")];
+const deck = document.getElementById("deck");
+const contador = document.getElementById("contador");
+const barra = document.getElementById("barra");
+const panel = document.getElementById("panel-notas");
+const btnNotas = document.getElementById("btn-notas");
+let actual = 0;
+
+function escalar() {
+  const s = Math.min(window.innerWidth / 1280, window.innerHeight / 720);
+  deck.style.setProperty("--s", s);
+}
+function ir(n) {
+  actual = Math.max(0, Math.min(slides.length - 1, n));
+  slides.forEach((s, i) => {
+    const on = i === actual;
+    s.classList.toggle("activa", on);
+    s.setAttribute("aria-hidden", on ? "false" : "true");
+    s.inert = !on;
+  });
+  contador.textContent = `${actual + 1} / ${slides.length}`;
+  barra.style.width = `${((actual + 1) / slides.length) * 100}%`;
+  const notas = slides[actual].querySelector(".notas");
+  panel.innerHTML = `<b>Notas, diapositiva ${actual + 1}</b>${notas ? notas.innerHTML : "Sin notas."}`;
+  try { history.replaceState(null, "", "#" + (actual + 1)); } catch (e) { /* algunas vistas previas no permiten cambiar la URL */ }
+}
+const siguiente = () => ir(actual + 1);
+const anterior = () => ir(actual - 1);
+function alternarNotas() {
+  panel.hidden = !panel.hidden;
+  btnNotas.setAttribute("aria-pressed", String(!panel.hidden));
+}
+function pantallaCompleta() {
+  if (!document.fullscreenElement) document.documentElement.requestFullscreen?.();
+  else document.exitFullscreen?.();
+}
+
+document.getElementById("btn-sig").addEventListener("click", siguiente);
+document.getElementById("btn-ant").addEventListener("click", anterior);
+btnNotas.addEventListener("click", alternarNotas);
+document.getElementById("btn-full").addEventListener("click", pantallaCompleta);
+
+document.addEventListener("keydown", e => {
+  if (e.target.closest("input, textarea")) return;
+  if ((e.key === " " || e.key === "Enter") && e.target.closest("button")) return;
+  if (["ArrowRight", "PageDown", " ", "Enter"].includes(e.key)) { e.preventDefault(); siguiente(); }
+  else if (["ArrowLeft", "PageUp", "Backspace"].includes(e.key)) { e.preventDefault(); anterior(); }
+  else if (e.key === "Home") ir(0);
+  else if (e.key === "End") ir(slides.length - 1);
+  else if (e.key.toLowerCase() === "n") alternarNotas();
+  else if (e.key.toLowerCase() === "f") pantallaCompleta();
+});
+
+let toqueX = null;
+document.addEventListener("touchstart", e => { toqueX = e.touches[0].clientX; }, { passive: true });
+document.addEventListener("touchend", e => {
+  if (toqueX === null) return;
+  const dx = e.changedTouches[0].clientX - toqueX;
+  if (Math.abs(dx) > 50) (dx < 0 ? siguiente : anterior)();
+  toqueX = null;
+});
+
+window.addEventListener("resize", escalar);
+escalar();
+let inicio = 1;
+try { inicio = parseInt(location.hash.slice(1), 10) || 1; } catch (e) {}
+ir(inicio - 1);
+</script>
+</body>
+</html>
